@@ -36,15 +36,13 @@
 #'
 #' @export
 #' @importFrom tibble tibble as_tibble
-#' @importFrom tidyr %>%
 #' @importFrom forcats as_factor
-#' @importFrom rlang .data
 #'
 create_blank_plate <- function(well_row = LETTERS[1:16], well_col = 1:24) {
     tidyr::crossing(well_row = as_factor(well_row),
-                    well_col = as_factor(well_col)) %>%
-        as_tibble() %>%
-        tidyr::unite("well", .data$well_row, .data$well_col, 
+                    well_col = as_factor(well_col)) |>
+        as_tibble() |>
+        tidyr::unite("well", well_row, well_col, 
                      sep = "", remove = FALSE)
 }
 
@@ -118,8 +116,6 @@ create_blank_plate_1536well <- function(
 #'
 #' @export
 #' @importFrom tibble tibble as_tibble
-
-#' @importFrom tidyr %>%
 #'
 create_colkey_6_in_24 <- function(...) {
     colkey <- tibble(well_col  = factor(1:24),
@@ -127,7 +123,7 @@ create_colkey_6_in_24 <- function(...) {
                      tech_rep  = as_factor(rep(c(1, 2, 3, 1), each = 6))
                      )
     if (!missing(...)) {
-        pieces6 <- list(...) %>% as_tibble()
+        pieces6 <- list(...) |> as_tibble()
         assertthat::assert_that(nrow(pieces6) == 6, 
                                 msg = "Some input data is not of length 6")
         pieces24 <- dplyr::bind_rows(pieces6, pieces6, pieces6, pieces6)
@@ -233,7 +229,7 @@ create_colkey_6diln_2ctrl_in_24 <- function(
 #' @export
 #' @importFrom tibble tibble as_tibble
 #' @importFrom forcats as_factor
-#' @importFrom tidyr %>%
+
 #'
 create_rowkey_4_in_16 <- function(...) {
     rowkey <- tibble(well_row = factor(LETTERS[1:16]),
@@ -241,7 +237,7 @@ create_rowkey_4_in_16 <- function(...) {
                      tech_rep = as_factor(rep(c(1, 2, 3, 1), each = 4))
     )
     if (!missing(...)) {
-        pieces4 <- list(...) %>% as_tibble()
+        pieces4 <- list(...) |> as_tibble()
         assertthat::assert_that(nrow(pieces4) == 4, 
                                 msg = "Some input data is not of length 4")
         pieces16 <- dplyr::bind_rows(pieces4, pieces4, pieces4, pieces4)
@@ -268,12 +264,11 @@ create_rowkey_4_in_16 <- function(...) {
 #'
 #' @export
 #' @importFrom tibble tibble
-#' @importFrom tidyr %>%
 #'
 create_rowkey_8_in_16_plain <- function(...) {
     rowkey <- tibble(well_row = factor(LETTERS[1:16]))
     if (!missing(...)) {
-        pieces8 <- list(...) %>% as_tibble()
+        pieces8 <- list(...) |> as_tibble()
         assertthat::assert_that(nrow(pieces8) == 8, 
                                 msg = "Some input data is not of length 8")
         pieces16 <- dplyr::bind_rows(pieces8, pieces8)
@@ -349,7 +344,6 @@ create_rowkey_8_in_16_plain <- function(...) {
 #'
 #' @export
 #'
-#' @importFrom rlang .data
 #' @importFrom forcats as_factor
 #'
 label_plate_rowcol <- function(plate,
@@ -362,14 +356,14 @@ label_plate_rowcol <- function(plate,
     
     if (!is.factor(plate$well_col) & coercefactors){
         warning("plate$well_col is not a factor. Automatically generating plate$well_col factor levels. May lead to incorrect plate plans.")
-        plate <- plate %>%
-            dplyr::mutate(well_col = as_factor(.data$well_col))
+        plate <- plate |>
+            dplyr::mutate(well_col = as_factor(well_col))
     }
     
     if (!is.factor(plate$well_row) & coercefactors){
         warning("plate$well_row is not a factor. Automatically generating plate$well_row factor levels. May lead to incorrect plate plans.")
-        plate <- plate %>%
-            dplyr::mutate(well_row = as_factor(.data$well_row))
+        plate <- plate |>
+            dplyr::mutate(well_row = as_factor(well_row))
     }
     
     if (!is.null(colkey)) {
@@ -380,7 +374,7 @@ label_plate_rowcol <- function(plate,
             message("coercing well_col to a factor with levels from plate$well_col")
             colkey <- dplyr::mutate(
                 colkey,
-                well_col = factor(.data$well_col,
+                well_col = factor(well_col,
                                   levels = levels(plate$well_col))
             )
         }
@@ -392,7 +386,7 @@ label_plate_rowcol <- function(plate,
             message("coercing well_row to a factor with levels from plate$well_row")
             rowkey <- dplyr::mutate(
                 rowkey,
-                well_row = factor(.data$well_row,
+                well_row = factor(well_row,
                                   levels = levels(plate$well_row))
             )
         }
@@ -408,7 +402,7 @@ label_plate_rowcol <- function(plate,
     if (! "prep_type" %in% names(plate)) {
         message("plate does not have variable prep_type")
     }
-    return(dplyr::arrange(plate, .data$well_row, .data$well_col))
+    return(dplyr::arrange(plate, well_row, well_col))
 }
 
 
@@ -437,7 +431,6 @@ label_plate_rowcol <- function(plate,
 #'
 #' @export
 #' @importFrom forcats as_factor
-#' @importFrom rlang .data
 #'
 display_plate <- function(plate) {
     assertthat::assert_that(
@@ -445,13 +438,13 @@ display_plate <- function(plate) {
                              c("well_row","well_col")))
     
     rowlevels <- 
-        dplyr::pull(plate, .data$well_row) %>%
-        as_factor() %>%
+        dplyr::pull(plate, well_row) |>
+        as_factor() |>
         levels()
 
     ggplot2::ggplot(data = plate,
-                    ggplot2::aes(x = as_factor(.data$well_col),
-                        y = as_factor(.data$well_row))) +
+                    ggplot2::aes(x = as_factor(well_col),
+                        y = as_factor(well_row))) +
         ggplot2::scale_x_discrete(expand = c(0, 0)) +
         ggplot2::scale_y_discrete(expand = c(0, 0),
                                   limits = rev(rowlevels)) +
@@ -493,7 +486,7 @@ display_plate <- function(plate) {
 #'                                                                             "T_3", "T_4", 
 #'                                                                             "T_5", "T_6",
 #'                                                                             "T_7", "T_8")), 
-#'                                   create_colkey_6diln_2ctrl_in_24() %>% 
+#'                                   create_colkey_6diln_2ctrl_in_24() |> 
 #'                                       dplyr::mutate(sample_id = paste0(dilution_nice,
 #'                                                                        "_",
 #'                                                                        tech_rep)))
@@ -501,10 +494,22 @@ display_plate <- function(plate) {
 #' # display full plate
 #' display_plate_qpcr(full_plate)
 #' 
+#' # display basic plate, sample_id and prep_type only
+#' display_plate_sample_id(basic_plate)
+#' 
+#'   
+#' # display basic plate, target_id only
+#' display_plate_target_id(basic_plate)
+#' 
+#' # change fill of tiles to your needs, for example
+#' library(ggplot2)
+#' display_plate_target_id(basic_plate) + 
+#'   scale_fill_brewer(type = "qual")
+#' 
 #' @family plate creation functions
 #'
 #' @export
-#' @importFrom rlang .data
+#' 
 #'
 display_plate_qpcr <- function(plate) {
     assertthat::assert_that(
@@ -514,14 +519,53 @@ display_plate_qpcr <- function(plate) {
                                "prep_type")))
     
     display_plate(plate) +
-        ggplot2::geom_tile(ggplot2::aes(fill = .data$target_id), 
+        ggplot2::geom_tile(ggplot2::aes(fill = target_id), 
                            alpha = 0.3) +
         ggplot2::geom_text(ggplot2::aes(label = 
-                                            paste(.data$target_id,
-                                                  .data$sample_id,
-                                                  .data$prep_type,
+                                            paste(target_id,
+                                                  sample_id,
+                                                  prep_type,
                                                   sep = "\n")),
                            size = 2.5, lineheight = 1)
+}
+
+
+#' @describeIn display_plate_qpcr Display qPCR plate plan with sample_id and prep type only
+#'
+#' @export
+#'
+display_plate_sample_id <- function(plate) {
+    assertthat::assert_that(
+        assertthat::has_name(plate, 
+                             c("sample_id",
+                               "prep_type")))
+    
+    display_plate(plate) +
+        ggplot2::geom_tile(ggplot2::aes(fill = sample_id), 
+                           alpha = 0.3) +
+        ggplot2::geom_text(ggplot2::aes(label = 
+                                            paste(sample_id,
+                                                  prep_type,
+                                                  sep = "\n")),
+                           size = 2.5, lineheight = 1) +
+        ggplot2::theme(legend.position = "top")
+}
+
+#' @describeIn display_plate_qpcr Display qPCR plate plan with target_id only
+#'
+#' @export
+#'
+display_plate_target_id <- function(plate) {
+    assertthat::assert_that(
+        assertthat::has_name(plate, 
+                             "target_id"))
+    
+    display_plate(plate) +
+        ggplot2::geom_tile(ggplot2::aes(fill = target_id), 
+                           alpha = 0.3) +
+        ggplot2::geom_text(ggplot2::aes(label = target_id),
+                           size = 2.5, lineheight = 1) +
+        ggplot2::theme(legend.position = "top")
 }
 
 #' Display the value of each well across the plate. 
@@ -542,7 +586,7 @@ display_plate_qpcr <- function(plate) {
 #' library(ggplot2)
 #' 
 #' # create 96 well plate with random values
-#' plate_randomcq <- create_blank_plate_96well() %>%
+#' plate_randomcq <- create_blank_plate_96well() |>
 #'     mutate(cq = runif(96) * 10,
 #'            deltacq = runif(96) * 2)
 #' 
@@ -567,17 +611,17 @@ display_plate_value <- function(plate, value = "cq") {
                             msg = paste0(value, " is not the name of a variable in the given plate"))
     
     # check each well has one value only
-    unique_well_value <- plate %>%
-        dplyr::group_by(.data$well) %>%
-        dplyr::summarise(num_well = dplyr::n()) %>%
-        dplyr::mutate(not_equal_one = .data$num_well != 1)
+    unique_well_value <- plate |>
+        dplyr::group_by(well) |>
+        dplyr::summarise(num_well = dplyr::n()) |>
+        dplyr::mutate(not_equal_one = num_well != 1)
     
     assertthat::assert_that(sum(unique_well_value$not_equal_one) == 0, 
                             msg = paste0("Wells do not have unique ", value, " value."))
     
     rowlevels <- 
-        dplyr::pull(plate, .data$well_row) %>%
-        as_factor() %>%
+        dplyr::pull(plate, well_row) |>
+        as_factor() |>
         levels()
     
     display_plate(plate = plate) +

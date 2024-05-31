@@ -1,7 +1,7 @@
 ---
 title: "Introduction to designing an experiment and setting up a plate plan in tidyqpcr"
 author: "Edward Wallace"
-date: "April 2022"
+date: "April 2024"
 output: 
   rmarkdown::html_vignette:
     toc: true
@@ -279,13 +279,15 @@ plate_plan96 <- label_plate_rowcol(
   plate = create_blank_plate(well_row = LETTERS[1:8], well_col = 1:12),
   rowkey = rowkey8,
   colkey = colkey12_twocondition
-) %>%
+) |>
   unite(sample_id, condition, biol_rep, remove = FALSE)
 
 print(plate_plan96)
 ```
 
-Again, check the help file with `?unite`. The line `unite(sample_id, condition, biol_rep, remove = FALSE)` means that we create a new variable `sample_id` from existing variables `condition` and `biol_rep`, and `remove = FALSE` means that we keep the original variables in the table as well. The syntax `%>%` from the magrittr package is a way to chain functions together.
+Again, check the help file with `?unite`.
+The line `unite(sample_id, condition, biol_rep, remove = FALSE)` means that we create a new variable `sample_id` from existing variables `condition` and `biol_rep`, and `remove = FALSE` means that we keep the original variables in the table as well. 
+The pipe operator `|>` is a way to chain functions together.
 
 Now we display the plate to check that we have everything in place:
 
@@ -295,6 +297,24 @@ display_plate_qpcr(plate_plan96)
 
 We could print this plate map and take it into the lab as a visual aid for plate loading.
 
+# Printing sample_id and target_id only
+
+To print plate plans that display only on `sample_id` and `target_id`, again to make loading easier, tidyqpcr has helper functions
+
+```{r twocondition_96_sample_id,results="show",echo=TRUE,fig.height=6,fig.width=8}
+display_plate_sample_id(plate_plan96)
+```
+
+```{r twocondition_96_target_id,results="show",echo=TRUE,fig.height=6,fig.width=8}
+display_plate_target_id(plate_plan96) +
+    scale_fill_brewer(type = "qual", palette = 2)
+```
+
+You can customize these as you like.
+
+In the `target_id` example, we changed the colour scheme so that it looked different from the `sample_id` example, using `scale_fill_brewer()`.
+
+For even more customized plots, the `display_plate` function creates a "blank plate display" that you can add plot elements to as you prefer.
 
 # Creating plate layouts with standard designs
 

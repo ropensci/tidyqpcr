@@ -8,6 +8,8 @@
 [![rOpenSci peer-review](https://badges.ropensci.org/470_status.svg)](https://github.com/ropensci/software-review/issues/470)
 <!-- badges: end -->
 
+**NOTE**: tidyqpcr is now primarily hosted at https://github.com/ropensci/tidyqpcr.
+
 # tidyqpcr - Quantitative PCR analysis in the tidyverse.
 
 *Empowering scientists to conduct reproducible, flexible, and MIQE best-practice compliant quantitative PCR analysis.*

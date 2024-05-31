@@ -2,9 +2,15 @@
 % Please edit documentation in R/plate_functions.R
 \name{display_plate_qpcr}
 \alias{display_plate_qpcr}
+\alias{display_plate_sample_id}
+\alias{display_plate_target_id}
 \title{Display qPCR plate plan with sample_id, target_id, prep_type per well}
 \usage{
 display_plate_qpcr(plate)
+
+display_plate_sample_id(plate)
+
+display_plate_target_id(plate)
 }
 \arguments{
 \item{plate}{tibble with variables well_col, well_row, sample_id, target_id,
@@ -16,6 +22,13 @@ ggplot object; major output is to plot it
 \description{
 Display qPCR plate plan with sample_id, target_id, prep_type per well
 }
+\section{Functions}{
+\itemize{
+\item \code{display_plate_sample_id()}: Display qPCR plate plan with sample_id and prep type only
+
+\item \code{display_plate_target_id()}: Display qPCR plate plan with target_id only
+
+}}
 \examples{
 
 
@@ -38,13 +51,25 @@ full_plate <- label_plate_rowcol(create_blank_plate(),
                                                                             "T_3", "T_4", 
                                                                             "T_5", "T_6",
                                                                             "T_7", "T_8")), 
-                                  create_colkey_6diln_2ctrl_in_24() \%>\% 
+                                  create_colkey_6diln_2ctrl_in_24() |> 
                                       dplyr::mutate(sample_id = paste0(dilution_nice,
                                                                        "_",
                                                                        tech_rep)))
 
 # display full plate
 display_plate_qpcr(full_plate)
+
+# display basic plate, sample_id and prep_type only
+display_plate_sample_id(basic_plate)
+
+  
+# display basic plate, target_id only
+display_plate_target_id(basic_plate)
+
+# change fill of tiles to your needs, for example
+library(ggplot2)
+display_plate_target_id(basic_plate) + 
+  scale_fill_brewer(type = "qual")
 
 }
 \seealso{
@@ -55,8 +80,8 @@ Other plate creation functions:
 \code{\link{create_colkey_6diln_2ctrl_in_24}()},
 \code{\link{create_rowkey_4_in_16}()},
 \code{\link{create_rowkey_8_in_16_plain}()},
-\code{\link{display_plate_value}()},
 \code{\link{display_plate}()},
+\code{\link{display_plate_value}()},
 \code{\link{label_plate_rowcol}()},
 \code{\link{make_row_names_echo1536}()},
 \code{\link{make_row_names_lc1536}()}
