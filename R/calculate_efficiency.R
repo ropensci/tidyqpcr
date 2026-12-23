@@ -6,7 +6,12 @@
 #' @param cq_df_1 data frame with cq (quantification cycle) data,
 #' 1 row per well.
 #'
-#' Must have columns cq, dilution.
+#' Must have columns cq, dilution. The \code{dilution} column must contain
+#' positive relative fractional concentrations (for example 1, 0.2, 0.04, 0.008
+#' for a 5-fold series starting at 1x, or 0.5, 0.1, 0.02, 0.004 for a 5-fold
+#' series starting at 2x). Starting a dilution series at a different value
+#' scales \code{dilution} by a constant, which shifts the regression intercept
+#' without changing \code{efficiency}, \code{efficiency.sd}, or \code{r.squared}.
 #'
 #' Assumes data are only for 1 probe/primer set/target_id, i.e. all values in
 #' cq_df_1 are fit with the same slope.
@@ -64,7 +69,11 @@ calculate_efficiency <- function(cq_df_1, formula = cq ~ log2(dilution) + biol_r
 #' @param cq_df a data frame with cq (quantification cycle) data, 1 row per well
 #'
 #' Must have columns prep_type, target_id, cq, dilution.
-#' Only prep_type=="+RT" columns are used.
+#' Only prep_type=="+RT" rows are used by default (see \code{use_prep_types}).
+#' The \code{dilution} column must contain positive relative fractional
+#' concentrations (for example 1, 0.2, 0.04, 0.008 for 1x to 125x, or 0.5, 0.1,
+#' 0.02, 0.004 for 2x to 250x); starting at a value other than 1x does not alter
+#' the estimated efficiency.
 #'
 #' @param formula formula to use for log-log regression fit.
 #'

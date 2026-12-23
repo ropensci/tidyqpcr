@@ -94,7 +94,7 @@ print(rowkey)
 
 ## Combine the row key describing primer sets with column key describing on samples and dilutions.
 
-We use a default design built in to tidyqpcr, `create_colkey_4diln_2ctrl_in_24`.
+We use a default design built in to tidyqpcr, `create_colkey_4diln_2ctrl_in_24`. The default dilution series starts at 1x (`1`, `0.2`, `0.04`, `0.008`) with 5-fold steps. To start at another dilution such as 2x or use a different dilution factor, pass custom `dilution` and `dilution_nice` arguments to `create_colkey_4diln_2ctrl_in_24()` (see `?create_colkey_4diln_2ctrl_in_24`).
 
 ```{r label_plates,dependson=c("plate_functions","create_rowkey")}
 plate1plan <-
