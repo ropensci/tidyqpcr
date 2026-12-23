@@ -11,7 +11,12 @@ calculate_efficiency(cq_df_1, formula = cq ~ log2(dilution) + biol_rep)
 \item{cq_df_1}{data frame with cq (quantification cycle) data,
 1 row per well.
 
-Must have columns cq, dilution.
+Must have columns cq, dilution. The \code{dilution} column must contain
+positive relative fractional concentrations (for example 1, 0.2, 0.04, 0.008
+for a 5-fold series starting at 1x, or 0.5, 0.1, 0.02, 0.004 for a 5-fold
+series starting at 2x). Starting a dilution series at a different value
+scales \code{dilution} by a constant, which shifts the regression intercept
+without changing \code{efficiency}, \code{efficiency.sd}, or \code{r.squared}.
 
 Assumes data are only for 1 probe/primer set/target_id, i.e. all values in
 cq_df_1 are fit with the same slope.}

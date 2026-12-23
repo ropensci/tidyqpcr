@@ -34,3 +34,13 @@ test_that("functions for calculating efficiency.", {
     expect_equal(calculated_dilution_efficiency_dataset,
                  simulated_dilution_efficiency_dataset)
 })
+
+test_that("efficiency calculation is invariant to starting dilution multiplier", {
+    scaled_dilution_cq_dataset <- simulated_dilution_cq_dataset %>%
+        dplyr::mutate(dilution = dplyr::if_else(prep_type == "+RT", dilution * 0.5, dilution))
+
+    expect_equal(
+        suppressWarnings(calculate_efficiency_bytargetid(scaled_dilution_cq_dataset)),
+        simulated_dilution_efficiency_dataset
+    )
+})

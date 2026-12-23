@@ -179,6 +179,25 @@ test_that("functions for creating a 384 well, primer calibration plate work with
                  simulated_label_plate)
 })
 
+test_that("calibration column keys support custom starting dilutions such as 2x", {
+    colkey_4_2x <- create_colkey_4diln_2ctrl_in_24(
+        dilution = c(0.5 * 5 ^ (0:-3), 1, 1),
+        dilution_nice = c("2x", "10x", "50x", "250x", "-RT", "NT")
+    )
+    expect_equal(colkey_4_2x$dilution[1:6], c(0.5, 0.1, 0.02, 0.004, 1, 1))
+    expect_equal(colkey_4_2x$dilution_nice[1:6], c("2x", "10x", "50x", "250x", "-RT", "NT"))
+
+    colkey_6_2x <- create_colkey_6diln_2ctrl_in_24(
+        dilution = c(0.5 * 5 ^ (0:-5), 1, 1),
+        dilution_nice = c("2x", "10x", "50x", "250x", "1250x", "6250x", "-RT", "NT")
+    )
+    expect_equal(colkey_6_2x$dilution[1:8], c(0.5 * 5 ^ (0:-5), 1, 1))
+    expect_equal(
+        colkey_6_2x$dilution_nice[1:8],
+        c("2x", "10x", "50x", "250x", "1250x", "6250x", "-RT", "NT")
+    )
+})
+
 # Unit test for creating standard 24 by 16 384 well plate
 # with tech reps across rows
 

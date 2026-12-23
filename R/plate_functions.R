@@ -139,13 +139,28 @@ create_colkey_6_in_24 <- function(...) {
 #' Create a 4-dilution column key for primer calibration
 #'
 #' Creates a 24-column key for primer calibration, with 2x biol_reps and 2x
-#' tech_reps, and 5-fold dilution until 5^4 of +RT; then -RT (no reverse
+#' tech_reps, and 4 serial 5-fold dilutions of +RT (by default starting at 1x
+#' and diluting down to 125x, i.e. 5^0 to 5^-3); then -RT (no reverse
 #' transcriptase), NT (no template) negative controls. That is a total of 6
 #' versions of each sample replicate.
 #'
-#' @param dilution Numeric vector of length 6 describing sample dilutions
+#' To start the calibration dilution series at a different concentration (such as
+#' 2x instead of 1x) or to use a different dilution factor, supply custom vectors
+#' to \code{dilution} and \code{dilution_nice}. Express \code{dilution} as
+#' relative fractional concentrations (for example
+#' \code{c(0.5 * 5 ^ (0:-3), 1, 1)} for a 5-fold series from 2x to 250x) so that
+#' \code{calculate_efficiency} computes the slope accurately on
+#' \code{log2(dilution)}. The last two entries correspond to the \code{-RT} and
+#' \code{NT} negative controls and are excluded by default when
+#' \code{calculate_efficiency_bytargetid} uses \code{use_prep_types = "+RT"}.
+#'
+#' @param dilution Numeric vector of length 6 describing relative sample
+#'   dilutions as fractional concentrations, with placeholder values (default 1)
+#'   for negative controls. Defaults to \code{c(5 ^ (0:-3), 1, 1)} for 1x, 5x,
+#'   25x, 125x, -RT, NT.
 #' @param dilution_nice Character vector of length 6 with nice labels for sample
-#'   dilutions
+#'   dilutions, matching the order of \code{dilution}. Defaults to
+#'   \code{c("1x", "5x", "25x", "125x", "-RT", "NT")}.
 #' @param prep_type Character vector of length 6 describing type of sample (+RT,
 #'   -RT, NT)
 #' @param biol_rep Character vector of length 6 describing biological replicates
@@ -154,6 +169,12 @@ create_colkey_6_in_24 <- function(...) {
 #'   dilution_nice, prep_type, biol_rep, tech_rep.
 #' @examples
 #' create_colkey_4diln_2ctrl_in_24()
+#'
+#' # Start a 5-fold dilution series at 2x instead of 1x
+#' create_colkey_4diln_2ctrl_in_24(
+#'   dilution = c(0.5 * 5 ^ (0:-3), 1, 1),
+#'   dilution_nice = c("2x", "10x", "50x", "250x", "-RT", "NT")
+#' )
 #' @family plate creation functions
 #'
 #' @export
@@ -181,13 +202,28 @@ create_colkey_4diln_2ctrl_in_24 <- function(
 #' Create a 6-dilution column key for primer calibration
 #'
 #' Creates a 24-column key for primer calibration, with 1x biol_reps and 3x
-#' tech_reps, and 5-fold dilution until 5^6 of +RT; then -RT (no reverse
+#' tech_reps, and 6 serial 5-fold dilutions of +RT (by default starting at 1x
+#' and diluting down to 3125x, i.e. 5^0 to 5^-5); then -RT (no reverse
 #' transcriptase), NT (no template) negative controls. That is a total of 8
 #' versions of each replicate.
 #'
-#' @param dilution Numeric vector of length 8 describing sample dilutions
+#' To start the calibration dilution series at a different concentration (such as
+#' 2x instead of 1x) or to use a different dilution factor, supply custom vectors
+#' to \code{dilution} and \code{dilution_nice}. Express \code{dilution} as
+#' relative fractional concentrations (for example
+#' \code{c(0.5 * 5 ^ (0:-5), 1, 1)} for a 5-fold series from 2x to 6250x) so that
+#' \code{calculate_efficiency} computes the slope accurately on
+#' \code{log2(dilution)}. The last two entries correspond to the \code{-RT} and
+#' \code{NT} negative controls and are excluded by default when
+#' \code{calculate_efficiency_bytargetid} uses \code{use_prep_types = "+RT"}.
+#'
+#' @param dilution Numeric vector of length 8 describing relative sample
+#'   dilutions as fractional concentrations, with placeholder values (default 1)
+#'   for negative controls. Defaults to \code{c(5 ^ (0:-5), 1, 1)} for 1x, 5x,
+#'   25x, 125x, 625x, 3125x, -RT, NT.
 #' @param dilution_nice Character vector of length 8 with nice labels for sample
-#'   dilutions
+#'   dilutions, matching the order of \code{dilution}. Defaults to
+#'   \code{c("1x", "5x", "25x", "125x", "625x", "3125x", "-RT", "NT")}.
 #' @param prep_type Character vector of length 8 describing type of sample (+RT,
 #'   -RT, NT)
 #' @param tech_rep Character vector of length 8 describing technical replicates
@@ -195,6 +231,12 @@ create_colkey_4diln_2ctrl_in_24 <- function(
 #'   dilution_nice, prep_type, biol_rep, tech_rep.
 #' @examples
 #' create_colkey_6diln_2ctrl_in_24()
+#'
+#' # Start a 5-fold dilution series at 2x instead of 1x
+#' create_colkey_6diln_2ctrl_in_24(
+#'   dilution = c(0.5 * 5 ^ (0:-5), 1, 1),
+#'   dilution_nice = c("2x", "10x", "50x", "250x", "1250x", "6250x", "-RT", "NT")
+#' )
 #' @family plate creation functions
 #'
 #' @export
